@@ -102,4 +102,8 @@ supabase/seed.sql            demo menu, options, coupons, reviews, settings, dem
 supabase/functions-extra.sql get_order and track_order
 supabase/grants.sql          table privileges for the anon and authenticated roles
 supabase/polish.sql          final opening hours, delivery zones and map address
+supabase/polish-orders.sql   order number and kitchen-status helpers
+supabase/polish-cancel.sql   customer cancellation window
+supabase/photos.sql          first photography pass (external CDN links)
+supabase/photos2.sql        final photography pass: dish images served from public/img/menu
 ```
