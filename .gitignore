@@ -16,3 +16,7 @@ conn.mjs
 mkusers.mjs
 run-sql.mjs
 deploy.mjs
+.vercel
+.env*
+.vercel/
+.env.local
