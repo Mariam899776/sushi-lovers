@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase'
 
+// Settings are read once and kept in memory. `inflight` holds the request that is
+// already running, so ten components asking at the same moment still make one call.
 let cache = null
 let inflight = null
 
+// What the site shows if the settings table cannot be reached, so a network problem
+// never leaves a blank page.
 export const FALLBACK_SETTINGS = {
   id: 1,
   name: 'Sushi Lovers',
@@ -35,6 +39,8 @@ export const FALLBACK_SETTINGS = {
   facebook: 'https://facebook.com',
 }
 
+// Returns the cached copy if there is one, the running request if there is one, and
+// otherwise starts the read. A failure falls back to the defaults above.
 export function fetchSettings() {
   if (cache) return Promise.resolve(cache)
   if (!inflight) {
