@@ -107,3 +107,15 @@ supabase/polish-cancel.sql   customer cancellation window
 supabase/photos.sql          first photography pass (external CDN links)
 supabase/photos2.sql        final photography pass: dish images served from public/img/menu
 ```
+
+## Tests
+
+There are no automated tests. The flows were checked by hand against the seeded menu: signup, ordering with options, tracking an order, and the admin pages.
+
+## How this was built
+
+I chose the idea, wrote the requirements and decided what shipped.
+An AI assistant wrote a large part of the code with me, including most of the first drafts.
+I reviewed every file, ran the app and the tests, and fixed what broke.
+When something did not match what I wanted, I changed it or had it redone.
+The limits above are things I ran into while testing, not guesses.
