@@ -3,13 +3,15 @@ import { Minus, Plus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { useSettings } from '../lib/useSettings'
 import { money } from '../lib/format'
+import { toCents, fromCents } from '../lib/money'
 import EmptyState from '../components/EmptyState'
 
 export default function Cart() {
-  const { items, setQty, removeItem, subtotal, clear } = useCart()
+  const { items, setQty, removeItem, subtotalCents, clear } = useCart()
   const settings = useSettings()
   const navigate = useNavigate()
-  const delivery = subtotal >= Number(settings.free_delivery_threshold || 0) ? 0 : Number(settings.delivery_fee || 0)
+  const minCents = toCents(settings.min_order || 0)
+  const deliveryCents = subtotalCents >= toCents(settings.free_delivery_threshold || 0) ? 0 : toCents(settings.delivery_fee || 0)
 
   return (
     <div className="pt-[120px] pb-20">
@@ -57,16 +59,16 @@ export default function Cart() {
             <aside className="h-fit rounded-2xl border border-ink/10 bg-white p-6">
               <h2 className="font-display text-2xl">Summary</h2>
               <div className="mt-5 space-y-2 text-sm">
-                <div className="flex justify-between text-ink/60"><span>Subtotal</span><span>{money(subtotal)}</span></div>
-                <div className="flex justify-between text-ink/60"><span>Delivery</span><span>{delivery === 0 ? 'Free' : money(delivery)}</span></div>
-                <div className="flex justify-between border-t border-ink/10 pt-3 text-base font-medium"><span>Total</span><span>{money(subtotal + delivery)}</span></div>
+                <div className="flex justify-between text-ink/60"><span>Subtotal</span><span>{money(fromCents(subtotalCents))}</span></div>
+                <div className="flex justify-between text-ink/60"><span>Delivery</span><span>{deliveryCents === 0 ? 'Free' : money(fromCents(deliveryCents))}</span></div>
+                <div className="flex justify-between border-t border-ink/10 pt-3 text-base font-medium"><span>Total</span><span>{money(fromCents(subtotalCents + deliveryCents))}</span></div>
               </div>
-              {subtotal < Number(settings.min_order || 0) && (
+              {subtotalCents < minCents && (
                 <p className="mt-4 rounded-lg bg-amber-50 px-3 py-2 text-[12px] text-amber-800">
-                  Minimum order is {money(settings.min_order)}. Add {money(Number(settings.min_order) - subtotal)} more.
+                  Minimum order is {money(settings.min_order)}. Add {money(fromCents(minCents - subtotalCents))} more.
                 </p>
               )}
-              <button onClick={() => navigate('/checkout')} disabled={subtotal < Number(settings.min_order || 0)} className="btn-primary mt-5 w-full">
+              <button onClick={() => navigate('/checkout')} disabled={subtotalCents < minCents} className="btn-primary mt-5 w-full">
                 Checkout <ArrowRight size={15} />
               </button>
               <p className="mt-3 text-center text-[11px] text-ink/40">Cash on delivery available across Cairo.</p>

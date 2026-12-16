@@ -9,6 +9,7 @@ import { money, timeAgo } from '../lib/format'
 import Rating from '../components/Rating'
 import ProductCard from '../components/ProductCard'
 import { PageLoader } from '../components/Loader'
+import { toCents, fromCents } from '../lib/money'
 
 export default function Dish() {
   const { slug } = useParams()
@@ -71,8 +72,8 @@ export default function Dish() {
 
   const multiGroups = ['Extra Sauce', 'Add-ons']
   const unitPrice = useMemo(() => {
-    const extras = Object.values(selections).flat().reduce((sum, o) => sum + Number(o.price_delta || 0), 0)
-    return Number(item?.price || 0) + extras
+    const extrasCents = Object.values(selections).flat().reduce((sum, o) => sum + toCents(o.price_delta || 0), 0)
+    return fromCents(toCents(item?.price || 0) + extrasCents)
   }, [selections, item])
 
   function toggle(group, option) {

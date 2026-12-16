@@ -3,6 +3,7 @@ import { BarChart, Bar, LineChart, Line, ResponsiveContainer, XAxis, YAxis, Tool
 import { supabase } from '../../lib/supabase'
 import { money } from '../../lib/format'
 import { PageLoader } from '../../components/Loader'
+import { toCents, fromCents } from '../../lib/money'
 
 const RANGES = [
   { key: 'daily', label: 'Last 14 days' },
@@ -31,21 +32,21 @@ export default function AdminAnalytics() {
         const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i)
         const n = new Date(d); n.setDate(n.getDate() + 1)
         const set = paid.filter((o) => { const t = new Date(o.created_at); return t >= d && t < n })
-        out.push({ label: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), revenue: set.reduce((s, o) => s + Number(o.total), 0), orders: set.length })
+        out.push({ label: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }), revenue: fromCents(set.reduce((s, o) => s + toCents(o.total), 0)), orders: set.length })
       }
     } else if (range === 'weekly') {
       for (let i = 7; i >= 0; i--) {
         const end = new Date(); end.setHours(23, 59, 59, 999); end.setDate(end.getDate() - i * 7)
         const start = new Date(end); start.setDate(start.getDate() - 6); start.setHours(0, 0, 0, 0)
         const set = paid.filter((o) => { const t = new Date(o.created_at); return t >= start && t <= end })
-        out.push({ label: `${start.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`, revenue: set.reduce((s, o) => s + Number(o.total), 0), orders: set.length })
+        out.push({ label: `${start.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })}`, revenue: fromCents(set.reduce((s, o) => s + toCents(o.total), 0)), orders: set.length })
       }
     } else {
       for (let i = 5; i >= 0; i--) {
         const start = new Date(); start.setDate(1); start.setHours(0, 0, 0, 0); start.setMonth(start.getMonth() - i)
         const end = new Date(start); end.setMonth(end.getMonth() + 1)
         const set = paid.filter((o) => { const t = new Date(o.created_at); return t >= start && t < end })
-        out.push({ label: start.toLocaleDateString('en-GB', { month: 'short' }), revenue: set.reduce((s, o) => s + Number(o.total), 0), orders: set.length })
+        out.push({ label: start.toLocaleDateString('en-GB', { month: 'short' }), revenue: fromCents(set.reduce((s, o) => s + toCents(o.total), 0)), orders: set.length })
       }
     }
     return out
@@ -59,7 +60,7 @@ export default function AdminAnalytics() {
 
   const totals = useMemo(() => {
     const paid = orders.filter((o) => o.status !== 'cancelled')
-    const revenue = paid.reduce((s, o) => s + Number(o.total), 0)
+    const revenue = fromCents(paid.reduce((s, o) => s + toCents(o.total), 0))
     const avg = paid.length ? revenue / paid.length : 0
     const repeat = profiles.filter((p) => paid.filter((o) => o.user_id === p.id).length > 1).length
     return { revenue, avg, count: paid.length, repeat }

@@ -2,15 +2,16 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Minus, Plus, Trash2, ShoppingBag, X } from 'lucide-react'
 import { useCart } from '../context/CartContext'
 import { money } from '../lib/format'
+import { toCents, fromCents } from '../lib/money'
 import { useSettings } from '../lib/useSettings'
 
 export default function CartDrawer() {
-  const { items, isOpen, closeCart, setQty, removeItem, subtotal, count } = useCart()
+  const { items, isOpen, closeCart, setQty, removeItem, subtotalCents, count } = useCart()
   const settings = useSettings()
   const navigate = useNavigate()
 
   if (!isOpen) return null
-  const deliveryFee = subtotal >= Number(settings.free_delivery_threshold || 0) ? 0 : Number(settings.delivery_fee || 0)
+  const deliveryFeeCents = subtotalCents >= toCents(settings.free_delivery_threshold || 0) ? 0 : toCents(settings.delivery_fee || 0)
 
   return (
     <div className="fixed inset-0 z-[80] flex justify-end bg-ink/50 backdrop-blur-sm" onClick={closeCart}>
@@ -55,12 +56,12 @@ export default function CartDrawer() {
             </div>
             <div className="border-t border-ink/10 bg-white/60 px-5 py-5">
               <div className="space-y-1.5 text-sm">
-                <div className="flex justify-between text-ink/60"><span>Subtotal</span><span>{money(subtotal)}</span></div>
+                <div className="flex justify-between text-ink/60"><span>Subtotal</span><span>{money(fromCents(subtotalCents))}</span></div>
                 <div className="flex justify-between text-ink/60">
-                  <span>Delivery</span><span>{deliveryFee === 0 ? 'Free' : money(deliveryFee)}</span>
+                  <span>Delivery</span><span>{deliveryFeeCents === 0 ? 'Free' : money(fromCents(deliveryFeeCents))}</span>
                 </div>
                 <div className="flex justify-between border-t border-ink/10 pt-2 text-base font-medium text-ink">
-                  <span>Total</span><span>{money(subtotal + deliveryFee)}</span>
+                  <span>Total</span><span>{money(fromCents(subtotalCents + deliveryFeeCents))}</span>
                 </div>
               </div>
               <button onClick={() => { closeCart(); navigate('/checkout') }} className="btn-primary mt-4 w-full">Checkout</button>

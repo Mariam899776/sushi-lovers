@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { toCents, fromCents } from '../lib/money'
 
 const CartContext = createContext(null)
 const STORAGE_KEY = 'sushi-lovers-cart-v1'
@@ -41,12 +42,14 @@ export function CartProvider({ children }) {
   const clear = useCallback(() => setItems([]), [])
 
   const count = useMemo(() => items.reduce((sum, i) => sum + i.qty, 0), [items])
-  const subtotal = useMemo(() => items.reduce((sum, i) => sum + Number(i.unitPrice) * i.qty, 0), [items])
+  // Added up in cents; the decimal is only what the pages print.
+  const subtotalCents = useMemo(() => items.reduce((sum, i) => sum + toCents(i.unitPrice) * i.qty, 0), [items])
+  const subtotal = fromCents(subtotalCents)
 
   const value = useMemo(() => ({
-    items, addItem, removeItem, setQty, clear, count, subtotal,
+    items, addItem, removeItem, setQty, clear, count, subtotal, subtotalCents,
     isOpen, openCart: () => setIsOpen(true), closeCart: () => setIsOpen(false),
-  }), [items, addItem, removeItem, setQty, clear, count, subtotal, isOpen])
+  }), [items, addItem, removeItem, setQty, clear, count, subtotal, subtotalCents, isOpen])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

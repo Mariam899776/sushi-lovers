@@ -7,10 +7,11 @@ import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../lib/useSettings'
 import { useToast } from '../context/ToastContext'
 import { money } from '../lib/format'
+import { toCents, fromCents } from '../lib/money'
 import { PageLoader } from '../components/Loader'
 
 export default function Checkout() {
-  const { items, subtotal, clear } = useCart()
+  const { items, subtotalCents, clear } = useCart()
   const { user, profile } = useAuth()
   const settings = useSettings()
   const { error, success } = useToast()
@@ -51,19 +52,19 @@ export default function Checkout() {
   }, [user])
 
   const zones = settings.delivery_zones || []
-  const zoneFee = useMemo(() => {
+  const zoneFeeCents = useMemo(() => {
     const found = zones.find((z) => z.name.toLowerCase() === (form.zone || '').toLowerCase())
-    return found ? Number(found.fee) : Number(settings.delivery_fee || 0)
+    return found ? toCents(found.fee) : toCents(settings.delivery_fee || 0)
   }, [zones, form.zone, settings.delivery_fee])
 
-  const delivery = subtotal >= Number(settings.free_delivery_threshold || 0) ? 0 : zoneFee
-  const discount = applied?.discount || 0
-  const total = Math.max(0, subtotal - discount) + delivery
+  const deliveryCents = subtotalCents >= toCents(settings.free_delivery_threshold || 0) ? 0 : zoneFeeCents
+  const discountCents = toCents(applied?.discount || 0)
+  const totalCents = Math.max(0, subtotalCents - discountCents) + deliveryCents
 
   async function applyCoupon() {
     if (!coupon.trim()) return
     setCouponBusy(true)
-    const { data, error: err } = await supabase.rpc('validate_coupon', { p_code: coupon.trim(), p_subtotal: subtotal })
+    const { data, error: err } = await supabase.rpc('validate_coupon', { p_code: coupon.trim(), p_subtotal: fromCents(subtotalCents) })
     setCouponBusy(false)
     if (err) { error('Could not check that code right now.'); return }
     if (!data?.valid) { setApplied(null); error(data?.message || 'That code cannot be used.'); return }
@@ -217,14 +218,14 @@ export default function Checkout() {
               </div>
 
               <div className="mt-5 space-y-2 border-t border-ink/10 pt-4 text-sm">
-                <div className="flex justify-between text-ink/60"><span>Subtotal</span><span>{money(subtotal)}</span></div>
-                {discount > 0 && <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−{money(discount)}</span></div>}
-                <div className="flex justify-between text-ink/60"><span>Delivery {form.zone ? `(${form.zone})` : ''}</span><span>{delivery === 0 ? 'Free' : money(delivery)}</span></div>
-                <div className="flex justify-between border-t border-ink/10 pt-3 text-base font-medium"><span>Total</span><span>{money(total)}</span></div>
+                <div className="flex justify-between text-ink/60"><span>Subtotal</span><span>{money(fromCents(subtotalCents))}</span></div>
+                {discountCents > 0 && <div className="flex justify-between text-emerald-700"><span>Discount</span><span>−{money(fromCents(discountCents))}</span></div>}
+                <div className="flex justify-between text-ink/60"><span>Delivery {form.zone ? `(${form.zone})` : ''}</span><span>{deliveryCents === 0 ? 'Free' : money(fromCents(deliveryCents))}</span></div>
+                <div className="flex justify-between border-t border-ink/10 pt-3 text-base font-medium"><span>Total</span><span>{money(fromCents(totalCents))}</span></div>
               </div>
 
               <button type="submit" disabled={placing} className="btn-primary mt-5 w-full">
-                {placing ? 'Placing order…' : `Place order · ${money(total)}`}
+                {placing ? 'Placing order…' : `Place order · ${money(fromCents(totalCents))}`}
               </button>
               <p className="mt-3 flex items-center justify-center gap-1.5 text-[11px] text-ink/40">
                 <ShieldCheck size={12} /> Prices are verified on our server before the order is created.

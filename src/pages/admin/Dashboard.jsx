@@ -6,6 +6,7 @@ import { supabase } from '../../lib/supabase'
 import { money, timeAgo } from '../../lib/format'
 import { STATUS_LABEL, STATUS_TONE } from '../../lib/constants'
 import { PageLoader } from '../../components/Loader'
+import { toCents, fromCents } from '../../lib/money'
 
 export default function Dashboard() {
   const [orders, setOrders] = useState([])
@@ -34,9 +35,9 @@ export default function Dashboard() {
   const stats = useMemo(() => {
     const paid = orders.filter((o) => o.status !== 'cancelled')
     const today = new Date(); today.setHours(0, 0, 0, 0)
-    const revenueToday = paid.filter((o) => new Date(o.created_at) >= today).reduce((s, o) => s + Number(o.total), 0)
-    const revenue7 = paid.filter((o) => Date.now() - new Date(o.created_at) < 7 * 864e5).reduce((s, o) => s + Number(o.total), 0)
-    const revenueAll = paid.reduce((s, o) => s + Number(o.total), 0)
+    const revenueToday = fromCents(paid.filter((o) => new Date(o.created_at) >= today).reduce((s, o) => s + toCents(o.total), 0))
+    const revenue7 = fromCents(paid.filter((o) => Date.now() - new Date(o.created_at) < 7 * 864e5).reduce((s, o) => s + toCents(o.total), 0))
+    const revenueAll = fromCents(paid.reduce((s, o) => s + toCents(o.total), 0))
     const pending = orders.filter((o) => ['received', 'confirmed', 'preparing'].includes(o.status)).length
     const active = orders.filter((o) => o.status === 'out_for_delivery').length
     return { revenueToday, revenue7, revenueAll, pending, active, totalOrders: orders.length }
@@ -50,7 +51,7 @@ export default function Dashboard() {
       const dayOrders = orders.filter((o) => { const t = new Date(o.created_at); return t >= d && t < next && o.status !== 'cancelled' })
       days.push({
         day: d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' }),
-        revenue: dayOrders.reduce((s, o) => s + Number(o.total), 0),
+        revenue: fromCents(dayOrders.reduce((s, o) => s + toCents(o.total), 0)),
         orders: dayOrders.length,
       })
     }

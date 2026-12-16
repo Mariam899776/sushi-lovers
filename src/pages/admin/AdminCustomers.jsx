@@ -3,6 +3,7 @@ import { Search } from 'lucide-react'
 import { supabase } from '../../lib/supabase'
 import { money, formatDate } from '../../lib/format'
 import { PageLoader } from '../../components/Loader'
+import { toCents, fromCents } from '../../lib/money'
 
 export default function AdminCustomers() {
   const [profiles, setProfiles] = useState([])
@@ -19,18 +20,18 @@ export default function AdminCustomers() {
 
   const rows = useMemo(() => profiles.map((p) => {
     const mine = orders.filter((o) => o.user_id === p.id)
-    return { ...p, orders: mine.length, spent: mine.reduce((s, o) => s + Number(o.total), 0), last: mine[0]?.created_at }
+    return { ...p, orders: mine.length, spent: fromCents(mine.reduce((s, o) => s + toCents(o.total), 0)), last: mine[0]?.created_at }
   }).filter((r) => `${r.full_name} ${r.email} ${r.phone}`.toLowerCase().includes(query.toLowerCase())), [profiles, orders, query])
 
   const guests = useMemo(() => {
     const map = {}
     orders.filter((o) => !o.user_id).forEach((o) => {
       const key = o.phone || o.customer_name
-      map[key] = map[key] || { name: o.customer_name, phone: o.phone, orders: 0, spent: 0 }
+      map[key] = map[key] || { name: o.customer_name, phone: o.phone, orders: 0, spentCents: 0 }
       map[key].orders += 1
-      map[key].spent += Number(o.total)
+      map[key].spentCents += toCents(o.total)
     })
-    return Object.values(map)
+    return Object.values(map).map(({ spentCents, ...rest }) => ({ ...rest, spent: fromCents(spentCents) }))
   }, [orders])
 
   if (loading) return <PageLoader label="Loading customers" />
