@@ -112,6 +112,22 @@ export default function Checkout() {
     }
     clear()
     setPlacing(false)
+    // Tell the shop about the order. The site is static, so this goes to a small function on
+    // the project's Vercel deployment, which is where the email key lives. A failure here must
+    // never block the customer's confirmation page.
+    const notifyUrl = import.meta.env.VITE_NOTIFY_URL || 'https://sushi-lovers-omega.vercel.app/api/notify'
+    fetch(notifyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        order: {
+          ...data,
+          payment,
+          customer,
+          items: items.map((i) => ({ name: i.name, qty: i.qty, price: i.unitPrice })),
+        },
+      }),
+    }).catch(() => {})
     navigate(`/order/${data.order_number}`, { state: { placed: data, customer, items } })
   }
 
