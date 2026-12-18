@@ -82,7 +82,7 @@ export default function Checkout() {
     const payload = items.map((i) => ({
       item_id: i.id,
       qty: i.qty,
-      options: (i.options || []).map((o) => ({ group: o.group, name: o.name })),
+      options: (Array.isArray(i.options) ? i.options : []).map((o) => ({ group: o.group, name: o.name })),
       instructions: i.instructions || null,
     }))
     const customer = {

@@ -18,7 +18,7 @@ export default function ProductCard({ item, compact = false }) {
       image: item.image_url,
       unitPrice: Number(item.price),
       qty: 1,
-      options: {},
+      options: [],
       summary: '',
     })
     success(`${item.name} added to your order`)
