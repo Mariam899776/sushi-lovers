@@ -1,5 +1,7 @@
 # Sushi Lovers
 
+Live: https://mariam899776.github.io/sushi-lovers/
+
 A premium Japanese restaurant site with a real online ordering platform: menu, cart, checkout with
 cash on delivery, customer accounts, order tracking and a full staff dashboard.
 
@@ -47,9 +49,11 @@ Run `supabase/schema.sql` then `supabase/seed.sql` in the Supabase SQL editor fo
 
 ## Deployment
 
-`npm run build` produces a static `dist/` folder. On Vercel, import the repository, keep the framework
-preset on Vite, and set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in the project environment
-variables. `vercel.json` rewrites every path to `index.html` so client-side routing works.
+`npm run build` produces a static `dist/` folder. The site is published on GitHub Pages from the `docs/` folder on `main`, which is what
+`npm run build` produces with `base: '/sushi-lovers/'`. `docs/404.html` is a copy of the built
+`index.html` so client-side routes resolve there too. For any other host, set
+`VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` at build time and keep the rewrite of every path
+to `index.html`.
 
 ## Admin access
 
