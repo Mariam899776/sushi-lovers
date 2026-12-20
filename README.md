@@ -2,6 +2,8 @@
 
 Live: https://mariam899776.github.io/sushi-lovers/
 
+![The live site](docs/screenshot.jpg)
+
 A premium Japanese restaurant site with a real online ordering platform: menu, cart, checkout with
 cash on delivery, customer accounts, order tracking and a full staff dashboard.
 
