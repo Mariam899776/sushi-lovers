@@ -122,7 +122,13 @@ export default function Checkout() {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ order_number: data.order_number, phone: customer.phone }),
-    }).catch(() => {})
+    }).then((response) => {
+      // A quiet failure here is how the shop stops hearing about orders, so leave a trace
+      // in the console. It still never blocks the customer's confirmation page.
+      if (!response.ok) console.error('[notify-order] email request failed', response.status)
+    }).catch((error) => {
+      console.error('[notify-order] email request failed', error)
+    })
     navigate(`/order/${data.order_number}`, { state: { placed: data, customer, items } })
   }
 
